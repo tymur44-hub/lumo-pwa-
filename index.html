@@ -117,7 +117,7 @@ if ('serviceWorker' in navigator) {
     s.onload=function(){ done=true; clearTimeout(t); try{ localStorage.setItem('lm_ld',list[i][1]); }catch(e){} };
     s.onerror=next;
     t=setTimeout(next, i===0?7000:20000);
-    s.src=list[i][0]+'?release=system-chat-3&t='+Math.floor(Date.now()/60000);
+    s.src=list[i][0]+'?release=system-chat-4&t='+Math.floor(Date.now()/60000);
     document.body.appendChild(s);
   }
   load(0);
