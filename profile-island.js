@@ -1,4 +1,4 @@
-/* Lumo Flow v3: synchronous profile lifecycle, one rounded reveal. */
+/* Lumo Flow v4: single rounded reveal; no legacy close replay. */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +44,7 @@ function original(node){const h=handlers.get(node);return h&&node.onclick===h.wr
 function bindBack(){
  const b=root?.querySelector(':scope > .lmpf-nav > button:first-child');if(!b||typeof b.onclick!=='function')return;
  const prev=handlers.get(b);if(prev&&b.onclick===prev.wrapper)return;
- const fn=b.onclick,wrapper=function(e){if(server||!isProfile()||reduced())return fn.call(this,e);if(flight?.closing)return;const node=this;const finish=()=>{const current=root?.querySelector(':scope > .lmpf-nav > button:first-child');const cb=current?original(current):fn;closeNow(cb,e,current||node)};if(!animate(true,finish))return closeNow(fn,e,node)};
+ const fn=b.onclick,wrapper=function(e){if(server||!isProfile())return fn.call(this,e);e?.preventDefault?.();e?.stopImmediatePropagation?.();if(flight?.closing)return;const node=this;if(reduced())return closeNow(fn,e,node);const finish=()=>{const current=root?.querySelector(':scope > .lmpf-nav > button:first-child');const cb=current?original(current):fn;closeNow(cb,e,current||node)};if(!animate(true,finish))return closeNow(fn,e,node)};
  handlers.set(b,{original:fn,wrapper});b.onclick=wrapper
 }
 function sync(){
@@ -61,7 +61,7 @@ function discover(){
 }
 document.addEventListener('touchstart',e=>{edge=null;if(server||!isProfile()||e.touches.length!==1||!root.contains(e.target))return;const t=e.touches[0];if(t.clientX<22)edge={x:t.clientX,y:t.clientY}},{capture:true,passive:true});
 document.addEventListener('touchcancel',()=>{edge=null},{capture:true,passive:true});
-document.addEventListener('touchend',e=>{const start=edge;edge=null;if(server||!start||!isProfile()||reduced())return;const t=e.changedTouches[0];if(!t||t.clientX-start.x<=90||Math.abs(t.clientY-start.y)>=50)return;const b=root.querySelector(':scope > .lmpf-nav > button:first-child');if(typeof b?.onclick!=='function')return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();b.onclick.call(b,e)},{capture:true,passive:false});
+document.addEventListener('touchend',e=>{const start=edge;edge=null;if(server||!start||!isProfile())return;const t=e.changedTouches[0];if(!t||t.clientX-start.x<=90||Math.abs(t.clientY-start.y)>=50)return;const b=root.querySelector(':scope > .lmpf-nav > button:first-child');if(typeof b?.onclick!=='function')return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();b.onclick.call(b,e)},{capture:true,passive:false});
 document.addEventListener('click',e=>{if(closedLock&&!e.target.closest?.('#who')&&!e.target.closest?.('#info')&&(e.target.closest?.('#hMore')||performance.now()-closeAt>400))releaseCloseLock()},true);
 const discovery=new MutationObserver(discover);discovery.observe(document.documentElement,{childList:true,subtree:true});discover();
 })();
