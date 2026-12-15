@@ -20,7 +20,7 @@ function closeNow(fn,ev,node){
  cancel();shown=false;
  // The old toggleInfo(false) path can itself animate/re-render the legacy panel.
  // Hiding #info is the base close operation. Existing account/profile observers perform normal cleanup.
- r.classList.remove('lmpf-root','lmpf-profile-view','lmpf-island-motion','lmpf-island-animating','lmpf-island-closing','out','closing');
+ r.classList.remove('lmpf-island-motion','lmpf-island-animating','lmpf-island-closing','out','closing');
  r.ontouchstart=r.ontouchend=r.onscroll=null;
  r.replaceChildren();
 }
@@ -62,6 +62,23 @@ function discover(){
 document.addEventListener('touchstart',e=>{edge=null;if(server||!isProfile()||e.touches.length!==1||!root.contains(e.target))return;const t=e.touches[0];if(t.clientX<22)edge={x:t.clientX,y:t.clientY}},{capture:true,passive:true});
 document.addEventListener('touchcancel',()=>{edge=null},{capture:true,passive:true});
 document.addEventListener('touchend',e=>{const start=edge;edge=null;if(server||!start||!isProfile()||reduced())return;const t=e.changedTouches[0];if(!t||t.clientX-start.x<=90||Math.abs(t.clientY-start.y)>=50)return;const b=root.querySelector(':scope > .lmpf-nav > button:first-child');if(typeof b?.onclick!=='function')return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();b.onclick.call(b,e)},{capture:true,passive:false});
-document.addEventListener('click',e=>{if(closedLock&&!e.target.closest?.('#who')&&!e.target.closest?.('#info')&&performance.now()-closeAt>400)releaseCloseLock()},true);
+document.addEventListener('click',e=>{if(closedLock&&!e.target.closest?.('#who')&&!e.target.closest?.('#info')&&(e.target.closest?.('#hMore')||performance.now()-closeAt>400))releaseCloseLock()},true);
 const discovery=new MutationObserver(discover);discovery.observe(document.documentElement,{childList:true,subtree:true});discover();
+})();
+
+/* Header name and verification: preserve badges, give the name its own flexible text run. */
+(function(){
+'use strict';
+const css=document.createElement('style');css.id='lumo-chat-header-fit-v4';
+css.textContent='#chathead #who{box-sizing:border-box;min-width:0!important;gap:6px!important;padding-left:5px!important;padding-right:7px!important;flex:1 1 0%!important}#chathead #who>.av{flex:none!important}#chathead #who>div:last-child{flex:1 1 0%!important;min-width:0!important;overflow:hidden}#chathead #who .nm{min-width:0;max-width:100%;display:flex!important;justify-content:center!important;align-items:center!important;gap:3px!important;overflow:hidden;line-height:1.15}#chathead #who .lmweb-chatname{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--lmweb-name-size,15px);line-height:1.12;text-align:center}#chathead #who .lmweb-chatname.lmweb-two-lines{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#chathead #who .nm>.vbadge{display:inline-grid!important;place-items:center;flex:0 0 18px!important;width:18px!important;min-width:18px!important;height:18px!important;aspect-ratio:1;border-radius:50%!important;margin:0!important}#chathead #who .nm>.vbadge svg{flex:none!important;width:12px!important;height:12px!important;min-width:12px!important;min-height:12px!important}#chathead #who .nm>.prembadge,#chathead #who .nm>.botbadge,#chathead #who .nm>svg,#chathead #who .nm>.aemo{flex:none!important;margin:0!important;max-width:100%}#chathead #who .nm>.prembadge{font-size:14px;line-height:1}#chathead #who .st{font-size:12px!important;line-height:1.15}@media(max-width:520px){#chathead{gap:5px!important;padding-left:6px!important;padding-right:6px!important}#chathead>#back{width:44px!important;height:44px!important;min-width:44px!important}#chathead #hCall:not(.hidden),#chathead #hCall:not(.hidden)~#hVideo:not(.hidden){width:44px!important;min-width:44px!important;height:46px!important}#chathead #who{gap:5px!important;padding-right:5px!important}#chathead #who>.av{width:40px!important;height:40px!important;min-width:40px!important}#chathead #who .nm>.vbadge{flex-basis:16px!important;width:16px!important;min-width:16px!important;height:16px!important}#chathead #who .nm>.vbadge svg{width:11px!important;height:11px!important;min-width:11px!important;min-height:11px!important}}';
+document.head.append(css);
+let who=null,watch=null,resize=null,frame=0;
+function fit(){
+ frame=0;if(!who?.isConnected)return;const nm=who.querySelector('.nm');if(!nm)return;
+ let name=nm.querySelector(':scope > .lmweb-chatname');if(!name){const nodes=[];for(const n of nm.childNodes){if(n.nodeType!==3)break;nodes.push(n)}const value=nodes.map(n=>n.textContent).join('').trim();if(!value)return;name=document.createElement('span');name.className='lmweb-chatname';name.textContent=value;nm.insertBefore(name,nodes[0]);nodes.forEach(n=>n.remove());for(const n of [...nm.childNodes])if(n.nodeType===3&&!n.textContent.trim())n.remove()}
+ name.classList.remove('lmweb-two-lines');name.style.setProperty('--lmweb-name-size','15px');const available=name.clientWidth,needed=name.scrollWidth;if(available>0&&needed>available+1){const size=Math.max(11.5,Math.min(15,15*available/needed));name.style.setProperty('--lmweb-name-size',size.toFixed(2)+'px');if(name.scrollWidth>name.clientWidth+2&&size<=11.6)name.classList.add('lmweb-two-lines')}
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
+function attach(){const n=document.querySelector('#who');if(n===who)return;watch?.disconnect();resize?.disconnect();who=n;if(!who)return;watch=new MutationObserver(schedule);watch.observe(who,{childList:true,subtree:true,characterData:true});if(typeof ResizeObserver!=='undefined'){resize=new ResizeObserver(schedule);resize.observe(who)}schedule()}
+new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('resize',schedule,{passive:true});attach();
 })();
