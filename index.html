@@ -13,6 +13,22 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>html,body{margin:0;height:100%;background:#0c0d1a}</style>
+<style>
+/* Native checkmark.seal.fill style. Keep the existing hit area and fallback icon. */
+@supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+  html .vbadge, #vplq .vi {
+    --lm-seal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0C13.19 0 13.81 1.28 14.8 1.55S16.97 1.01 18 1.61S18.92 3.62 19.65 4.35S21.8 4.97 22.39 6S22.18 8.2 22.45 9.2S24 10.81 24 12S22.72 13.81 22.45 14.8S22.99 16.97 22.39 18S20.38 18.92 19.65 19.65S19.03 21.8 18 22.39S15.8 22.18 14.8 22.45S13.19 24 12 24S10.19 22.72 9.2 22.45S7.03 22.99 6 22.39S5.08 20.38 4.35 19.65S2.2 19.03 1.61 18S1.82 15.8 1.55 14.8S0 13.19 0 12S1.28 10.19 1.55 9.2S1.01 7.03 1.61 6S3.62 5.08 4.35 4.35S4.97 2.2 6 1.61S8.2 1.82 9.2 1.55S10.81 0 12 0ZM6.37 12.59a1.14 1.14 0 0 1 1.66-1.56L10.51 13.69 15.96 7.22a1.14 1.14 0 0 1 1.74 1.47L11.42 16.15a1.14 1.14 0 0 1-1.7.04Z'/%3E%3C/svg%3E");
+    background: var(--a2, #22c1ff);
+    -webkit-mask: var(--lm-seal) center / var(--lm-seal-size, 14px) no-repeat;
+    mask: var(--lm-seal) center / var(--lm-seal-size, 14px) no-repeat;
+  }
+  html .vbadge { flex-shrink: 0; vertical-align: middle; }
+  html .nm > .vbadge, .lm-status-peer > .vbadge { margin-left: 0; }
+  html h1 .vbadge, html h2 .vbadge { --lm-seal-size: 22px; width: 22px; height: 22px; }
+  #vplq .vi { --lm-seal-size: 100%; }
+  html .vbadge > svg, #vplq .vi > svg { visibility: hidden; }
+}
+</style>
 </head>
 <body>
 <script>
